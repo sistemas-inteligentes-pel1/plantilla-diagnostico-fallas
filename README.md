@@ -22,9 +22,20 @@ Usamos el conjunto de datos [AI4I 2020 Predictive Maintenance](https://archive.i
 3. Al terminar, guardan con *Archivo → Guardar una copia en GitHub* y escriben un mensaje claro, por ejemplo `Avance 1: agente base`.
 4. Cada avance se entrega en **Blackboard** como informe PDF (ver `informes/README.md`).
 
+## Organiza tu trabajo con Issues (Scrum ligero)
+
+Cada avance es un **sprint de 2 semanas**. Las tareas de cada sprint son *issues* de tu repositorio.
+
+1. **Genera tu backlog (una sola vez).** En tu repositorio entra a la pestaña **Actions**, elige **Crear backlog del proyecto** y pulsa **Run workflow**. En un minuto aparecen en la pestaña **Issues** las tareas de los 4 avances, cada una con su *milestone* (Avance 1 a 4) y su fecha de entrega.
+2. **Lleva tus tarjetas en tu tablero.** Agrega los issues a tu tablero de GitHub Projects y muévelos entre las columnas **Todo → In Progress → Done** a medida que avanzas. En el campo **Sprint** marca el avance al que pertenece cada tarjeta.
+3. **Cierra cada issue al terminarlo.** Si en el mensaje del commit escribes `Closes #3` (con el número del issue), GitHub lo cierra solo al subir el cambio.
+4. **¿Necesitas una tarea extra?** En **Issues → New issue** elige la plantilla **Tarea**, llena *Qué hacer* y *Criterio de terminado*, y asígnale su milestone.
+5. **Retrospectiva.** El último issue de cada avance es el informe: al cerrarlo, responde en un comentario qué salió bien, qué te costó y qué harás distinto.
+
 ## Estructura
 
 ```
+.github/      backlog automático y plantilla de tareas
 src/          código del sistema (una pieza por archivo)
 notebooks/    cuadernos de Colab de cada semana
 informes/     informes de avance en PDF

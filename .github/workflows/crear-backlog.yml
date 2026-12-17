@@ -1,0 +1,167 @@
+# Crea el backlog del proyecto: 4 milestones (uno por avance), sus etiquetas
+# y las tareas (issues) de cada avance.
+# Se ejecuta UNA vez, a mano, desde la pestaña Actions.
+# Si se vuelve a ejecutar no duplica nada: solo crea lo que falte.
+
+name: Crear backlog del proyecto
+
+on:
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  crear-backlog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Crear milestones, etiquetas e issues
+        uses: actions/github-script@v7
+        with:
+          script: |
+            // ---------- Datos del curso (el docente puede editarlos) ----------
+            const avances = [
+              {
+                numero: 1,
+                fecha: '2027-01-24T12:00:00Z',
+                entrega: 'domingo 24 de enero de 2027, 23:59',
+                tema: 'Agente base y formulación del problema',
+                tareas: [
+                  ['Completar ESTUDIANTE.md con mis datos',
+                   'Llenar la tabla de `ESTUDIANTE.md` con nombre, usuario de GitHub, paralelo y correo.',
+                   ['La tabla de `ESTUDIANTE.md` está completa', 'El cambio está subido al repositorio']],
+                  ['Cargar y explorar el dataset AI4I',
+                   'Cargar los datos con `src/datos.py` en un notebook de Colab y describirlos: variables, tipos de falla y cuántas filas tienen falla.',
+                   ['El notebook está guardado en `notebooks/`', 'Hay al menos una tabla y un gráfico de los datos']],
+                  ['Formular el problema: estados, meta y operadores',
+                   'Completar `src/problema.py`: estado inicial, operadores (inspecciones con su costo), prueba de meta y sucesores.',
+                   ['`ESTADO_INICIAL`, `OPERADORES`, `es_meta` y `sucesores` están definidos', 'Están explicados con comentarios']],
+                  ['Programar el agente base',
+                   'Completar `src/agente.py` con reglas simples que respondan "OK" o "revisar" según la lectura de sensores.',
+                   ['El agente responde para cualquier fila del dataset', 'Se probó con al menos 5 filas en Colab']],
+                ],
+              },
+              {
+                numero: 2,
+                fecha: '2027-02-07T12:00:00Z',
+                entrega: 'domingo 7 de febrero de 2027, 23:59',
+                tema: 'Búsqueda: BFS, DFS, costo uniforme y A*',
+                tareas: [
+                  ['Implementar búsqueda en anchura (BFS) y en profundidad (DFS)',
+                   'Completar `bfs` y `dfs` en `src/busqueda.py` usando el problema de `src/problema.py`.',
+                   ['Ambas funciones encuentran una solución', 'Cuentan los nodos expandidos']],
+                  ['Implementar búsqueda de costo uniforme',
+                   'Completar `costo_uniforme` en `src/busqueda.py` usando el costo de cada inspección.',
+                   ['Devuelve la solución de menor costo', 'Cuenta los nodos expandidos']],
+                  ['Implementar A* con una heurística propia',
+                   'Completar `a_estrella` en `src/busqueda.py` y diseñar una heurística para el diagnóstico.',
+                   ['A* encuentra la solución de menor costo', 'La heurística está explicada en un comentario']],
+                  ['Comparar los algoritmos con métricas',
+                   'Medir nodos expandidos, tiempo y memoria de los 4 algoritmos y armar una tabla comparativa.',
+                   ['La tabla está en un notebook de `notebooks/`', 'Hay un párrafo que justifica cuál algoritmo conviene']],
+                ],
+              },
+              {
+                numero: 3,
+                fecha: '2027-02-21T12:00:00Z',
+                entrega: 'domingo 21 de febrero de 2027, 23:59',
+                tema: 'Base de conocimiento lógica e inferencia',
+                tareas: [
+                  ['Escribir las reglas de falla en lógica proposicional',
+                   'Escribir las reglas de las fallas HDF, PWF, OSF y TWF como sentencias lógicas.',
+                   ['Hay al menos una regla por cada tipo de falla']],
+                  ['Representar el conocimiento en lógica de predicados',
+                   'Expresar las mismas reglas con predicados y cuantificadores.',
+                   ['Cada regla tiene su versión en predicados']],
+                  ['Convertir las reglas a forma clausal',
+                   'Pasar las reglas a forma normal conjuntiva (cláusulas), mostrando los pasos.',
+                   ['Se muestran los pasos de la conversión de al menos 2 reglas', 'Las cláusulas están en `REGLAS` de `src/logica.py`']],
+                  ['Programar la inferencia del diagnóstico',
+                   'Completar `deducir_falla` en `src/logica.py` para deducir qué falla tiene una lectura.',
+                   ['Funciona con filas reales del dataset', 'Se comparó lo deducido con la columna real de falla']],
+                ],
+              },
+              {
+                numero: 4,
+                fecha: '2027-03-07T12:00:00Z',
+                entrega: 'domingo 7 de marzo de 2027, 23:59',
+                tema: 'Árbol de decisión, red neuronal e integración',
+                tareas: [
+                  ['Entrenar un árbol de decisión',
+                   'En `src/modelo_ml.py`: separar entrenamiento y prueba y entrenar un `DecisionTreeClassifier`.',
+                   ['Se reporta exactitud y matriz de confusión', 'Se comparó lo aprendido con las reglas de `src/logica.py`']],
+                  ['Entrenar una red neuronal',
+                   'En `src/red_neuronal.py`: entrenar un `MLPClassifier` con los mismos datos.',
+                   ['Se reporta exactitud y matriz de confusión']],
+                  ['Comparar el árbol y la red neuronal',
+                   'Armar una tabla con las métricas de ambos modelos y explicar cuál conviene y por qué.',
+                   ['La tabla está en un notebook de `notebooks/`', 'Hay un párrafo con la conclusión']],
+                  ['Integrar el sistema completo',
+                   'Completar `src/main.py`: recibir una lectura y mostrar qué revisar (búsqueda), qué regla falló (lógica) y qué predice el modelo.',
+                   ['`python src/main.py` funciona de principio a fin']],
+                ],
+              },
+            ];
+            // -------------------------------------------------------------------
+
+            const { owner, repo } = context.repo;
+
+            // Lo que ya existe, para no duplicar
+            const milestonesExistentes = await github.paginate(
+              github.rest.issues.listMilestones, { owner, repo, state: 'all', per_page: 100 });
+            const etiquetasExistentes = await github.paginate(
+              github.rest.issues.listLabelsForRepo, { owner, repo, per_page: 100 });
+            const issuesExistentes = await github.paginate(
+              github.rest.issues.listForRepo, { owner, repo, state: 'all', per_page: 100 });
+            const titulosExistentes = new Set(
+              issuesExistentes.filter(i => !i.pull_request).map(i => i.title));
+
+            const colores = ['1f77b4', 'ff7f0e', '2ca02c', '9467bd'];
+
+            for (const a of avances) {
+              const nombre = `Avance ${a.numero}`;
+
+              // 1) Milestone del avance
+              let milestone = milestonesExistentes.find(m => m.title === nombre);
+              if (!milestone) {
+                milestone = (await github.rest.issues.createMilestone({
+                  owner, repo, title: nombre, due_on: a.fecha,
+                  description: `${a.tema}. Entrega en Blackboard: ${a.entrega}.`,
+                })).data;
+                core.info(`Milestone creado: ${nombre}`);
+              }
+
+              // 2) Etiqueta del avance
+              const etiqueta = `avance-${a.numero}`;
+              if (!etiquetasExistentes.some(l => l.name === etiqueta)) {
+                await github.rest.issues.createLabel({
+                  owner, repo, name: etiqueta, color: colores[a.numero - 1],
+                  description: nombre,
+                });
+                core.info(`Etiqueta creada: ${etiqueta}`);
+              }
+
+              // 3) Issues del avance (siempre termina con el informe)
+              const tareas = [...a.tareas, [
+                `Informe del Avance ${a.numero} y retrospectiva`,
+                `Escribir el informe del Avance ${a.numero} siguiendo \`informes/README.md\`, subirlo a Blackboard y responder la retrospectiva en un comentario de este issue: ¿qué salió bien?, ¿qué me costó?, ¿qué haré distinto en el siguiente avance?`,
+                ['El PDF está en `informes/` y en Blackboard', 'La retrospectiva está como comentario en este issue'],
+              ]];
+
+              for (const [titulo, que, criterios] of tareas) {
+                if (titulosExistentes.has(titulo)) continue;
+                const body = [
+                  '### Qué hacer', que, '',
+                  '### Criterio de terminado',
+                  ...criterios.map(c => `- [ ] ${c}`), '',
+                  `_Entrega: ${a.entrega}._`,
+                ].join('\n');
+                await github.rest.issues.create({
+                  owner, repo, title: titulo, body,
+                  milestone: milestone.number, labels: [etiqueta],
+                });
+                titulosExistentes.add(titulo);
+                core.info(`Issue creado: ${titulo}`);
+              }
+            }
+            core.info('Backlog listo.');
